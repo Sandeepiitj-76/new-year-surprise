@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 | For My Love</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root { --bg: #0f051d; --pink: #ff4d8d; --gold: #ffd700; }
+        
+        body { 
+            margin: 0; background-color: var(--bg); color: white; 
+            font-family: 'Arial', sans-serif; display: flex; 
+            justify-content: center; align-items: center; 
+            min-height: 100vh; overflow-x: hidden; text-align: center;
+            transition: background-color 0.5s;
+        }
+
+        #mainContainer { padding: 20px; width: 100%; max-width: 450px; z-index: 10; position: relative; }
+        .screen { display: none; animation: fadeIn 1.2s ease; width: 100%; box-sizing: border-box; }
+        .active { display: block; }
+
+        /* Prank Effect */
+        @keyframes shake {
+            0%, 100% { transform: translate(0); }
+            20% { transform: translate(-8px, 5px); }
+            40% { transform: translate(8px, -5px); }
+            60% { transform: translate(-8px, -5px); }
+            80% { transform: translate(8px, 5px); }
+        }
+        .angry-shake { animation: shake 0.15s infinite; background-color: #ff0000 !important; border-radius: 20px; }
+
+        /* Tap & Hold */
+        .circle-container { position: relative; width: 160px; height: 160px; margin: 30px auto; }
+        svg { transform: rotate(-90deg); width: 160px; height: 160px; }
+        .circle-bg { fill: none; stroke: rgba(255,255,255,0.05); stroke-width: 6; }
+        .circle-progress { fill: none; stroke: var(--pink); stroke-width: 6; stroke-dasharray: 502; stroke-dashoffset: 502; transition: stroke-dashoffset 0.1s linear; }
+        .heart-btn { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 60px; cursor: pointer; filter: drop-shadow(0 0 10px var(--pink)); }
+
+        /* Card Swipe */
+        .card-stack { position: relative; height: 300px; width: 100%; display: flex; justify-content: center; }
+        .card { 
+            position: absolute; width: 240px; height: 150px; border-radius: 20px; 
+            display: flex; justify-content: center; align-items: center; 
+            font-weight: bold; font-size: 1.3rem; cursor: pointer;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5); transition: 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(255,255,255,0.2); backdrop-filter: blur(5px);
+        }
+        .c1 { background: linear-gradient(to bottom right, #f39c12, #e67e22); z-index: 5; }
+        .c2 { background: linear-gradient(to bottom right, #e74c3c, #c0392b); z-index: 4; }
+        .c3 { background: linear-gradient(to bottom right, #3498db, #2980b9); z-index: 3; }
+        .c4 { background: linear-gradient(to bottom right, #9b59b6, #8e44ad); z-index: 2; }
+        .gift-box { background: var(--pink); z-index: 1; border: 3px dashed white; font-size: 2rem; }
+
+        /* Golden Ticket */
+        .ticket { 
+            background: #000; border: 2px solid var(--gold); padding: 30px; 
+            border-radius: 15px; color: var(--gold); margin-bottom: 25px;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+            background-image: radial-gradient(circle at 50% 50%, #1a1a1a 0%, #000 100%);
+        }
+
+        /* Postcard */
+        .postcard { 
+            background: #fff9f0; color: #333; padding: 35px; border-radius: 2px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6); text-align: left; 
+            position: relative; line-height: 1.8; font-family: 'Playfair Display', serif;
+            border-left: 15px solid #d4a373;
+        }
+        .postcard h3 { 
+            font-family: 'Dancing Script', cursive; font-size: 2rem; 
+            color: #b03a2e; text-align: center; margin-bottom: 20px;
+        }
+
+        /* Floating Stars */
+        .star { position: absolute; background: white; border-radius: 50%; opacity: 0.5; animation: sparkle linear infinite; }
+        @keyframes sparkle { 0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 0; } }
+        
+        button { background: var(--pink); color: white; border: none; padding: 14px 30px; border-radius: 30px; cursor: pointer; font-weight: bold; font-size: 1rem; margin-top: 15px; }
+        input { padding: 14px; border-radius: 30px; border: 1px solid var(--pink); background: rgba(255,255,255,0.1); color: white; width: 80%; text-align: center; margin: 20px 0; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        /* Updated Photo Frame Style */
+.photo-frame { 
+    width: 300px; 
+    height: 400px; /* Fixed height for a consistent ratio */
+    margin: 0 auto; 
+    background: white; 
+    padding: 10px; 
+    border-radius: 5px; 
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.photo-frame img { 
+    width: 100%; 
+    height: 100%; 
+    object-fit: cover; /* This prevents stretching! */
+    border-radius: 3px; 
+    display: none; 
+    animation: fadeIn 0.5s ease;
+}
+
+.photo-frame img.active-img { 
+    display: block; 
+}
+
+/* Label for the year */
+.year-label {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.6);
+    color: white;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+}
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop>
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="mainContainer">
+        <div id="screen1" class="screen active">
+            <h2 style="font-family: 'Dancing Script', cursive; font-size: 2.5rem;">Hii Cutie! ❤️</h2>
+            <p>What was our first city roaming date?</p>
+            <input type="text" id="dateInput" placeholder="DDMMYYYY">
+            <br>
+            <button onclick="checkDate()">Enter Our World</button>
+        </div>
+
+        <div id="screen2" class="screen">
+            <h2 id="readyText" style="font-family: 'Dancing Script', cursive; font-size: 2.2rem;">Are you ready for the surprise?</h2>
+            <button onclick="showScreen('screen3')">Yes, Take Me! 😍</button>
+            <button onclick="sayNo()" style="background:#444;">No</button>
+        </div>
+
+        <div id="screen3" class="screen">
+            <h3 style="font-family: 'Dancing Script', cursive; font-size: 2rem;">A little surprise for you</h3>
+            <p>Before this year begins...</p>
+            <div class="circle-container" onmousedown="startHold()" onmouseup="endHold()" ontouchstart="startHold()" ontouchend="endHold()">
+                <svg><circle class="circle-bg" cx="80" cy="80" r="75"></circle><circle id="progress" class="circle-progress" cx="80" cy="80" r="75"></circle></svg>
+                <div class="heart-btn">❤️</div>
+            </div>
+            <p style="opacity: 0.7;">Tap and hold the heart</p>
+        </div>
+
+        <div id="screen4" class="screen">
+            <h3 style="font-family: 'Dancing Script', cursive; font-size: 2rem;">Something is waiting for you</h3>
+            <p>Move the distractions aside...</p>
+            <div class="card-stack">
+                <div class="card c1" id="d1" onclick="swipe('d1')">Work 💼</div>
+                <div class="card c2" id="d2" onclick="swipe('d2')">Stress 🧠</div>
+                <div class="card c3" id="d3" onclick="swipe('d3')">Bad Days ☁️</div>
+                <div class="card c4" id="d4" onclick="swipe('d4')">Distance 📍</div>
+                <div class="card gift-box" onclick="triggerCelebration()">🎁</div>
+            </div>
+        </div>
+
+        <div id="screen5" class="screen">
+            <div class="ticket">
+                <h2 style="margin:0; letter-spacing: 3px;">GOLDEN TICKET</h2>
+                <p style="font-size: 0.8rem; opacity: 0.8;">VALID FOR EVERY DAY AHEAD</p>
+                <hr style="border: 0.5px solid var(--gold); margin: 20px 0;">
+                <p style="font-family: 'Dancing Script', cursive; font-size: 1.8rem;">"Unlimited Love & Smiles"</p>
+                <small>No expiration date | ∞ </small>
+            </div>
+            <button onclick="showScreen('screen6')" style="background:var(--gold); color:black;">CLAIM MY GIFT ✨</button>
+        </div>
+
+        <div id="screen6" class="screen">
+    <h3 style="font-family: 'Dancing Script', cursive; font-size: 2rem;">Our Journey So Far...</h3>
+    <div class="photo-frame" onclick="nextPhoto()">
+        <img src="2022.jpg" class="active-img" id="img1">
+        <img src="2023.jpg" id="img2">
+        <img src="2024.jpg" id="img3">
+        <img src="2025.jpg" id="img4">
+        <div id="yearDisplay" class="year-label">2022</div>
+    </div>
+    <p style="font-size: 12px; margin-top: 10px; opacity: 0.7;">Tap the photo to see the next year</p>
+</div>
+
+        <div id="screen7" class="screen">
+            <div class="postcard">
+                <h3>FOR THE CORE OF MY LIFE, MY LOVE ❤️</h3>
+                <p>I just want you to know how deeply I believe in you 🌟. Your dreams matter to me as much as they matter to you, and I pray 🙏 that every dream you hold close to your heart comes true one day.</p>
+                <p>No matter how hard the journey gets, remember that you are not alone 🤍. I will always stand by you — in your success 🌈, in your struggles 💪, in your silence 🌙, and in your smiles 😊.</p>
+                <p>When you feel tired, I’ll be your strength 🔥. When you feel lost, I’ll remind you who you are ✨. And when you achieve everything you dream of, I’ll be the happiest person cheering for you 🎉💖.</p>
+                <p>I choose you today, tomorrow, and always ♾️. I’ll stay with you — not just in words, but in my heart and my actions 💞.</p>
+                <p style="text-align: right; margin-top: 30px;"><strong>With all my love 💖,<br>Yours, always 💌</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const correctDate = "31032023";
+        let holdTimer, progress = 502, currentPhoto = 1;
+
+        function checkDate() {
+            if(document.getElementById('dateInput').value === correctDate) {
+                document.getElementById('bgMusic').play(); // MUSIC STARTS HERE
+                showScreen('screen2');
+            } else {
+                alert("Think harder, love! 🧐");
+            }
+        }
+
+        function sayNo() {
+            const container = document.getElementById('mainContainer');
+            const readyText = document.getElementById('readyText');
+            container.classList.add('angry-shake');
+            document.body.style.backgroundColor = "red";
+            readyText.innerHTML = "HOW DARE YOU! 😡😤";
+            setTimeout(() => {
+                container.classList.remove('angry-shake');
+                document.body.style.backgroundColor = "#0f051d";
+                readyText.innerHTML = "Are you ready for the surprise?";
+            }, 2000);
+        }
+
+        function triggerCelebration() {
+            showScreen('screen5');
+            var end = Date.now() + (5 * 1000);
+            (function frame() {
+                confetti({ particleCount: 3, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#ff4d8d', '#ffd700'] });
+                confetti({ particleCount: 3, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#ff4d8d', '#ffd700'] });
+                if (Date.now() < end) { requestAnimationFrame(frame); }
+            }());
+        }
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function swipe(id) {
+            const card = document.getElementById(id);
+            card.style.transform = "translateX(250%) rotate(45deg) scale(0.5)";
+            card.style.opacity = "0";
+        }
+
+        function nextPhoto() {
+    document.getElementById(`img${currentPhoto}`).classList.remove('active-img');
+    currentPhoto++;
+    if(currentPhoto <= 4) {
+        document.getElementById(`img${currentPhoto}`).classList.add('active-img');
+        const years = ["", "2022", "2023", "2024", "2025"];
+        document.getElementById('yearDisplay').innerText = years[currentPhoto];
+    } else {
+        showScreen('screen7');
+    }
+}
+
+        function startHold() {
+            holdTimer = setInterval(() => {
+                progress -= 10;
+                document.getElementById('progress').style.strokeDashoffset = progress;
+                if (progress <= 0) { clearInterval(holdTimer); showScreen('screen4'); }
+            }, 50);
+        }
+
+        function endHold() { clearInterval(holdTimer); progress = 502; document.getElementById('progress').style.strokeDashoffset = 502; }
+
+        // Star Background
+        for (let i = 0; i < 50; i++) {
+            let star = document.createElement('div');
+            star.className = 'star';
+            star.style.width = star.style.height = Math.random() * 3 + 'px';
+            star.style.left = Math.random() * 100 + 'vw';
+            star.style.top = Math.random() * 100 + 'vh';
+            star.style.animationDuration = Math.random() * 2 + 1 + 's';
+            document.body.appendChild(star);
+        }
+    </script>
+</body>
+</html>
